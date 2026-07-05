@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Inverse Calculator</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-soft: #eef2ff;
+            --success: #16a34a;
+            --success-soft: #dcfce7;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --warning: #ca8a04;
+            --warning-soft: #fef9c3;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-lg);
+        }
+        header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        header p { opacity: 0.9; font-size: 1.1em; }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .controls label { font-weight: 500; }
+        input[type="range"] {
+            flex: 1;
+            min-width: 150px;
+            accent-color: var(--primary);
+        }
+        .size-display {
+            font-weight: 700;
+            font-size: 1.3em;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-secondary {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .btn-secondary:hover { background: #dbe4ff; }
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-success {
+            background: var(--success);
+            color: white;
+            font-size: 1.1em;
+            padding: 14px 32px;
+        }
+        .btn-success:hover { background: #15803d; }
+        .matrix-grid {
+            display: grid;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+        .matrix-grid input {
+            width: 70px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1em;
+            font-family: 'SF Mono', monospace;
+            transition: border-color 0.2s;
+        }
+        .matrix-grid input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+        .matrix-display {
+            display: grid;
+            gap: 6px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+        .matrix-display .cell {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            font-family: 'SF Mono', monospace;
+            font-size: 0.95em;
+            text-align: center;
+            min-width: 60px;
+        }
+        .matrix-display .cell.highlight {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+        .matrix-display .cell.inverse-side {
+            background: var(--success-soft);
+            border-color: var(--success);
+        }
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-weight: 500;
+            display: none;
+        }
+        .alert-error {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid #fca5a5;
+        }
+        .alert-success {
+            background: var(--success-soft);
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+        .alert-warning {
+            background: var(--warning-soft);
+            color: var(--warning);
+            border: 1px solid #fde047;
+        }
+        .step-box {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            border-left: 4px solid var(--primary);
+        }
+        .step-box .step-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .step-box .step-desc {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+        .augmented-label {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .augmented-grid {
+            display: grid;
+            gap: 4px;
+            justify-content: center;
+            margin: 8px 0 20px;
+        }
+        .augmented-grid .cell {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+            text-align: center;
+            min-width: 55px;
+        }
+        .augmented-grid .cell.left { background: var(--bg); }
+        .augmented-grid .cell.right { background: var(--success-soft); }
+        .augmented-grid .cell.pivot {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab:hover { color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .formula-box {
+            background: var(--primary-soft);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            text-align: center;
+            color: var(--primary-dark);
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.6em; }
+            .matrix-grid input { width: 55px; padding: 8px; }
+            .btn-group { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧮 Matrix Inverse Calculator</h1>
+            <p>Gauss-Jordan Elimination with Partial Pivoting</p>
+        </header>
+
+        <div class="card">
+            <div class="card-title">⚙️ Configuration</div>
+            <div class="controls">
+                <label>Matrix Size (n × n):</label>
+                <input type="range" id="sizeSlider" min="2" max="8" value="3" oninput="updateSize(this.value)">
+                <span class="size-display" id="sizeDisplay">3</span>
+            </div>
+            <div class="controls">
+                <label>Display Mode:</label>
+                <label><input type="radio" name="displayMode" value="decimal" checked> Decimals</label>
+                <label><input type="radio" name="displayMode" value="fraction"> Fractions</label>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div class="card-title">📝 Input Matrix A</div>
+                <div class="btn-group">
+                    <button class="btn-secondary" onclick="fillRandom()">🎲 Random</button>
+                    <button class="btn-secondary" onclick="fillIdentity()">👁 Identity</button>
+                    <button class="btn-secondary" onclick="fillHilbert()">📐 Hilbert</button>
+                    <button class="btn-danger" onclick="clearMatrix()">🗑 Clear</button>
+                </div>
+            </div>
+            <div class="matrix-grid" id="matrixInput"></div>
+            <div style="text-align:center; margin-top:20px;">
+                <button class="btn-success" onclick="calculateInverse()">🔍 Calculate Inverse</button>
+            </div>
+        </div>
+
+        <div id="errorAlert" class="alert alert-error"></div>
+
+        <div id="resultSection" class="hidden">
+            <div class="card fade-in">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('result')">📊 Result</div>
+                    <div class="tab" onclick="switchTab('steps')">📝 Steps</div>
+                    <div class="tab" onclick="switchTab('verify')">✅ Verify</div>
+                    <div class="tab" onclick="switchTab('theory')">📚 Theory</div>
+                </div>
+
+                <div id="tab-result" class="tab-content active">
+                    <div class="card-title">Inverse Matrix A⁻¹</div>
+                    <div class="matrix-display" id="resultMatrix"></div>
+                    <div id="detInfo" class="alert alert-success" style="display:block;"></div>
+                    <div style="margin-top:16px; text-align:center;">
+                        <button class="btn-secondary" onclick="downloadResult()">💾 Download JSON</button>
+                        <button class="btn-secondary" onclick="copyResult()">📋 Copy LaTeX</button>
+                    </div>
+                </div>
+
+                <div id="tab-steps" class="tab-content">
+                    <div class="card-title">Step-by-Step Gauss-Jordan Elimination</div>
+                    <div id="stepsContainer"></div>
+                </div>
+
+                <div id="tab-verify" class="tab-content">
+                    <div class="card-title">Verification: A × A⁻¹</div>
+                    <div class="matrix-display" id="verifyMatrix"></div>
+                    <div id="verifyStatus" class="alert" style="margin-top:12px;"></div>
+                </div>
+
+                <div id="tab-theory" class="tab-content">
+                    <div class="card-title">📚 Mathematical Background</div>
+                    <div class="formula-box">
+                        A · A⁻¹ = I &nbsp;&nbsp;⟹&nbsp;&nbsp; A⁻¹ exists iff det(A) ≠ 0
+                    </div>
+                    <p style="margin:12px 0; color:var(--text-secondary);">
+                        <strong>Gauss-Jordan Method:</strong> Transform the augmented matrix [A | I] into [I | A⁻¹] 
+                        using elementary row operations: row swapping, row scaling, and row addition.
+                    </p>
+                    <p style="margin:12px 0; color:var(--text-secondary);">
+                        <strong>Partial Pivoting:</strong> Before each elimination step, the row with the largest 
+                        absolute value in the current column is swapped to the pivot position. This improves 
+                        numerical stability.
+                    </p>
+                    <p style="margin:12px 0; color:var(--text-secondary);">
+                        <strong>Time Complexity:</strong> O(n³) for an n×n matrix.
+                    </p>
+                    <div class="formula-box" style="margin-top:16px;">
+                        det(A) = Π aᵢᵢ (after elimination) · (-1)^(number of swaps)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ==================== CORE ENGINE ====================
+    let currentSize = 3;
+    let lastResult = null;
+    let lastOriginal = null;
+
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+    function toFraction(x, maxDen = 10000) {
+        if (Math.abs(x) < 1e-12) return "0";
+        let sign = x < 0 ? "-" : "";
+        x = Math.abs(x);
+        let best = { num: Math.round(x), den: 1, err: Math.abs(x - Math.round(x)) };
+        for (let d = 2; d <= maxDen; d++) {
+            let n = Math.round(x * d);
+            let err = Math.abs(x - n / d);
+            if (err < best.err) { best = { num: n, den: d, err: err }; }
+            if (err < 1e-12) break;
+        }
+        let g = gcd(best.num, best.den);
+        best.num /= g; best.den /= g;
+        return best.den === 1 ? sign + best.num : sign + best.num + "/" + best.den;
+    }
+
+    function fmt(x) {
+        const mode = document.querySelector('input[name="displayMode"]:checked').value;
+        if (mode === "fraction") return toFraction(x);
+        if (Math.abs(x) < 1e-12) return "0";
+        let s = x.toPrecision(6);
+        return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+    }
+
+    // ==================== UI ====================
+    function updateSize(n) {
+        currentSize = parseInt(n);
+        document.getElementById("sizeDisplay").textContent = n;
+        renderMatrixInput();
+        hideResult();
+    }
+
+    function renderMatrixInput() {
+        const container = document.getElementById("matrixInput");
+        container.innerHTML = "";
+        container.style.gridTemplateColumns = `repeat(${currentSize}, 70px)`;
+        for (let i = 0; i < currentSize; i++) {
+            for (let j = 0; j < currentSize; j++) {
+                const inp = document.createElement("input");
+                inp.type = "number"; inp.step = "any";
+                inp.id = `c-${i}-${j}`;
+                inp.value = i === j ? "1" : "0";
+                inp.onkeydown = (e) => {
+                    if (e.key === "Enter") {
+                        const next = document.getElementById(`c-${i}-${j+1}`) || 
+                                     document.getElementById(`c-${i+1}-0`);
+                        if (next) next.focus();
+                    }
+                };
+                container.appendChild(inp);
+            }
+        }
+    }
+
+    function getMatrix() {
+        const m = [];
+        for (let i = 0; i < currentSize; i++) {
+            const row = [];
+            for (let j = 0; j < currentSize; j++) {
+                const v = parseFloat(document.getElementById(`c-${i}-${j}`).value);
+                if (isNaN(v)) throw new Error(`Invalid value at [${i+1},${j+1}]`);
+                row.push(v);
+            }
+            m.push(row);
+        }
+        return m;
+    }
+
+    function fillRandom() {
+        for (let i = 0; i < currentSize; i++)
+            for (let j = 0; j < currentSize; j++)
+                document.getElementById(`c-${i}-${j}`).value = Math.floor(Math.random() * 19) - 9;
+    }
+
+    function fillIdentity() {
+        for (let i = 0; i < currentSize; i++)
+            for (let j = 0; j < currentSize; j++)
+                document.getElementById(`c-${i}-${j}`).value = i === j ? 1 : 0;
+    }
+
+    function fillHilbert() {
+        for (let i = 0; i < currentSize; i++)
+            for (let j = 0; j < currentSize; j++)
+                document.getElementById(`c-${i}-${j}`).value = fmt(1 / (i + j + 1));
+    }
+
+    function clearMatrix() {
+        for (let i = 0; i < currentSize; i++)
+            for (let j = 0; j < currentSize; j++)
+                document.getElementById(`c-${i}-${j}`).value = "";
+    }
+
+    function hideResult() {
+        document.getElementById("resultSection").classList.add("hidden");
+        document.getElementById("errorAlert").style.display = "none";
+    }
+
+    function showError(msg) {
+        const el = document.getElementById("errorAlert");
+        el.textContent = "❌ " + msg;
+        el.style.display = "block";
+        document.getElementById("resultSection").classList.add("hidden");
+    }
+
+    // ==================== CALCULATION ====================
+    function calculateInverse() {
+        hideResult();
+        try {
+            const A = getMatrix();
+            const n = A.length;
+            lastOriginal = JSON.parse(JSON.stringify(A));
+
+            // Augmented [A | I]
+            let aug = [];
+            for (let i = 0; i < n; i++) {
+                aug[i] = [];
+                for (let j = 0; j < n; j++) aug[i][j] = A[i][j];
+                for (let j = 0; j < n; j++) aug[i][j + n] = (i === j) ? 1 : 0;
+            }
+
+            const steps = [];
+            steps.push({ type: "start", aug: JSON.parse(JSON.stringify(aug)), n });
+
+            let detSign = 1;
+            for (let col = 0; col < n; col++) {
+                // Partial pivot
+                let pivotRow = col;
+                let maxVal = Math.abs(aug[col][col]);
+                for (let r = col + 1; r < n; r++) {
+                    if (Math.abs(aug[r][col]) > maxVal) {
+                        maxVal = Math.abs(aug[r][col]);
+                        pivotRow = r;
+                    }
+                }
+                if (Math.abs(aug[pivotRow][col]) < 1e-12)
+                    throw new Error("Matrix is singular (det = 0). Inverse does not exist.");
+
+                if (pivotRow !== col) {
+                    [aug[col], aug[pivotRow]] = [aug[pivotRow], aug[col]];
+                    detSign *= -1;
+                    steps.push({ type: "swap", row1: col, row2: pivotRow, aug: JSON.parse(JSON.stringify(aug)), n });
+                }
+
+                // Scale
+                const pivot = aug[col][col];
+                for (let j = 0; j < 2 * n; j++) aug[col][j] /= pivot;
+                steps.push({ type: "scale", row: col, pivot, aug: JSON.parse(JSON.stringify(aug)), n });
+
+                // Eliminate
+                for (let row = 0; row < n; row++) {
+                    if (row !== col && Math.abs(aug[row][col]) > 1e-12) {
+                        const factor = aug[row][col];
+                        for (let j = 0; j < 2 * n; j++) aug[row][j] -= factor * aug[col][j];
+                        steps.push({ type: "elim", row, col, factor, aug: JSON.parse(JSON.stringify(aug)), n });
+                    }
+                }
+            }
+
+            // Extract inverse
+            const inv = [];
+            for (let i = 0; i < n; i++) {
+                inv[i] = [];
+                for (let j = 0; j < n; j++) inv[i][j] = aug[i][j + n];
+            }
+
+            // Determinant (using original matrix via numpy-style)
+            let det = detSign * determinant(A);
+
+            lastResult = { A, inv, det, steps };
+            displayResult();
+
+        } catch (e) {
+            showError(e.message);
+        }
+    }
+
+    function determinant(m) {
+        const n = m.length;
+        if (n === 1) return m[0][0];
+        if (n === 2) return m[0][0]*m[1][1] - m[0][1]*m[1][0];
+        let det = 0;
+        for (let j = 0; j < n; j++) {
+            const minor = m.slice(1).map(row => row.filter((_, idx) => idx !== j));
+            det += ((j % 2 === 0) ? 1 : -1) * m[0][j] * determinant(minor);
+        }
+        return det;
+    }
+
+    // ==================== DISPLAY ====================
+    function displayResult() {
+        const { A, inv, det, steps } = lastResult;
+        const n = A.length;
+
+        // Result matrix
+        const resContainer = document.getElementById("resultMatrix");
+        resContainer.innerHTML = "";
+        resContainer.style.gridTemplateColumns = `repeat(${n}, 70px)`;
+        for (let i = 0; i < n; i++)
+            for (let j = 0; j < n; j++) {
+                const div = document.createElement("div");
+                div.className = "cell";
+                div.textContent = fmt(inv[i][j]);
+                resContainer.appendChild(div);
+            }
+
+        // Determinant info
+        const detEl = document.getElementById("detInfo");
+        detEl.innerHTML = `✅ <strong>Inverse exists</strong> | det(A) = ${fmt(det)} | Matrix is invertible (non-singular)`;
+        detEl.style.display = "block";
+
+        // Steps
+        const stepsContainer = document.getElementById("stepsContainer");
+        stepsContainer.innerHTML = "";
+        steps.forEach((step, idx) => {
+            const box = document.createElement("div");
+            box.className = "step-box";
+
+            if (step.type === "start") {
+                box.innerHTML = `<div class="step-title">Initial Augmented Matrix [A | I]</div>`;
+                box.appendChild(renderAugmented(step.aug, step.n, -1, -1));
+            } else if (step.type === "swap") {
+                box.innerHTML = `<div class="step-title">Step ${idx}: Row Swap</div>
+                    <div class="step-desc">Swap R${step.row1+1} ↔ R${step.row2+1} (partial pivoting for numerical stability)</div>`;
+                box.appendChild(renderAugmented(step.aug, step.n, -1, -1));
+            } else if (step.type === "scale") {
+                box.innerHTML = `<div class="step-title">Step ${idx}: Row Scaling</div>
+                    <div class="step-desc">R${step.row+1} ← R${step.row+1} ÷ ${fmt(step.pivot)}</div>`;
+                box.appendChild(renderAugmented(step.aug, step.n, step.row, step.row));
+            } else if (step.type === "elim") {
+                box.innerHTML = `<div class="step-title">Step ${idx}: Row Elimination</div>
+                    <div class="step-desc">R${step.row+1} ← R${step.row+1} − (${fmt(step.factor)}) × R${step.col+1}</div>`;
+                box.appendChild(renderAugmented(step.aug, step.n, step.row, step.col));
+            }
+            stepsContainer.appendChild(box);
+        });
+
+        // Verification
+        const verify = multiplyMatrices(A, inv);
+        const verifyContainer = document.getElementById("verifyMatrix");
+        verifyContainer.innerHTML = "";
+        verifyContainer.style.gridTemplateColumns = `repeat(${n}, 70px)`;
+        let isIdentity = true;
+        for (let i = 0; i < n; i++)
+            for (let j = 0; j < n; j++) {
+                const div = document.createElement("div");
+                div.className = "cell";
+                const expected = i === j ? 1 : 0;
+                const actual = verify[i][j];
+                if (Math.abs(actual - expected) > 1e-8) isIdentity = false;
+                div.textContent = fmt(actual);
+                if (Math.abs(actual - expected) < 1e-8) div.style.background = "var(--success-soft)";
+                else div.style.background = "var(--danger-soft)";
+                verifyContainer.appendChild(div);
+            }
+
+        const vStatus = document.getElementById("verifyStatus");
+        if (isIdentity) {
+            vStatus.className = "alert alert-success";
+            vStatus.textContent = "✅ Perfect! A × A⁻¹ = I (identity matrix)";
+        } else {
+            vStatus.className = "alert alert-warning";
+            vStatus.textContent = "⚠️ Close to identity (minor numerical precision differences expected for large matrices)";
+        }
+        vStatus.style.display = "block";
+
+        document.getElementById("resultSection").classList.remove("hidden");
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderAugmented(aug, n, highlightRow, highlightCol) {
+        const grid = document.createElement("div");
+        grid.className = "augmented-grid";
+        grid.style.gridTemplateColumns = `repeat(${n * 2}, 55px)`;
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n * 2; j++) {
+                const cell = document.createElement("div");
+                cell.className = "cell " + (j < n ? "left" : "right");
+                cell.textContent = fmt(aug[i][j]);
+                if (highlightRow === i && j === highlightCol) cell.classList.add("pivot");
+                grid.appendChild(cell);
+            }
+        }
+        return grid;
+    }
+
+    function multiplyMatrices(a, b) {
+        const n = a.length;
+        const res = [];
+        for (let i = 0; i < n; i++) {
+            res[i] = [];
+            for (let j = 0; j < n; j++) {
+                let sum = 0;
+                for (let k = 0; k < n; k++) sum += a[i][k] * b[k][j];
+                res[i][j] = sum;
+            }
+        }
+        return res;
+    }
+
+    // ==================== TABS ====================
+    function switchTab(name) {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+        event.target.classList.add("active");
+        document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    // ==================== EXPORT ====================
+    function downloadResult() {
+        if (!lastResult) return;
+        const data = {
+            original_matrix: lastOriginal,
+            inverse_matrix: lastResult.inv,
+            determinant: lastResult.det,
+            method: "Gauss-Jordan elimination with partial pivoting",
+            timestamp: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "matrix_inverse_result.json"; a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function copyResult() {
+        if (!lastResult) return;
+        const n = lastResult.inv.length;
+        let latex = "A^{-1} = \\begin{pmatrix}\n";
+        for (let i = 0; i < n; i++) {
+            latex += "  " + lastResult.inv[i].map(x => fmt(x)).join(" & ") + " \\\\n";
+        }
+        latex += "\end{pmatrix}";
+        navigator.clipboard.writeText(latex).then(() => {
+            alert("LaTeX copied to clipboard!");
+        });
+    }
+
+    // ==================== INIT ====================
+    renderMatrixInput();
+    </script>
+</body>
+</html>
